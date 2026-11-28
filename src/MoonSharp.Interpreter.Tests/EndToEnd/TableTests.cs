@@ -30,6 +30,26 @@ namespace MoonSharp.Interpreter.Tests.EndToEnd
 
 
 		[Test]
+		public void TableNonPositiveIntegerKeysAreSharedWithLua()
+		{
+			var script = new Script();
+			Table table = script.DoString("t = { 'array', [0] = 'zero', [-1] = 'negative' }; return t").Table;
+
+			Assert.AreEqual("zero", table.Get(0).String);
+			Assert.AreEqual("negative", table.Get(-1).String);
+
+			table.Set(0, DynValue.NewString("updated"));
+			table.Set(-2, DynValue.NewString("added"));
+			Assert.AreEqual("updated", script.DoString("return t[0]").String);
+			Assert.AreEqual("added", script.DoString("return t[-2]").String);
+			Assert.AreEqual(4, table.Pairs.Count());
+			Assert.AreEqual(1, table.Length);
+
+			Assert.IsTrue(table.Remove(-1));
+			Assert.IsTrue(script.DoString("return t[-1] == nil").Boolean);
+		}
+
+		[Test]
 		public void TableAccessAndCtor()
 		{
 			string script = @"

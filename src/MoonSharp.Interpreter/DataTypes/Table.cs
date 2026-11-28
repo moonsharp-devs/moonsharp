@@ -224,7 +224,11 @@ namespace MoonSharp.Interpreter
 		public void Set(int key, DynValue value)
 		{
 			this.CheckScriptOwnership(value);
-			PerformTableSet(m_ArrayMap, key, DynValue.NewNumber(key), value, true, -1);
+			DynValue number = DynValue.NewNumber(key);
+			if (key > 0)
+				PerformTableSet(m_ArrayMap, key, number, value, true, -1);
+			else
+				PerformTableSet(m_ValueMap, number, number, value, false, -1);
 		}
 
 		/// <summary>
@@ -382,7 +386,7 @@ namespace MoonSharp.Interpreter
 		/// <param name="key">The key.</param>
 		public DynValue RawGet(int key)
 		{
-			return RawGetValue(m_ArrayMap.Find(key));
+			return RawGetValue(key > 0 ? m_ArrayMap.Find(key) : m_ValueMap.Find(DynValue.NewNumber(key)));
 		}
 
 		/// <summary>
@@ -473,7 +477,9 @@ namespace MoonSharp.Interpreter
 		/// <returns><c>true</c> if values was successfully removed; otherwise, <c>false</c>.</returns>
 		public bool Remove(int key)
 		{
-			return PerformTableRemove(m_ArrayMap, key, true);
+			return key > 0
+				? PerformTableRemove(m_ArrayMap, key, true)
+				: PerformTableRemove(m_ValueMap, DynValue.NewNumber(key), false);
 		}
 
 		/// <summary>
